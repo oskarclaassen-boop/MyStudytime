@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Study time</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+header{
+    background:#1e293b;
+    padding:20px;
+    text-align:center;
+}
+
+nav{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    background:#111827;
+    padding:10px;
+}
+
+nav button{
+    background:#06b6d4;
+    border:none;
+    color:white;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.page{
+    display:none;
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+}
+
+.active{
+    display:block;
+}
+
+.card{
+    background:#1e293b;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:8px;
+}
+
+.mainBtn{
+    background:#06b6d4;
+    color:white;
+    border:none;
+    padding:12px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.deleteBtn{
+background:#dc2626;
+color:white;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+margin-left:10px;
+}
+
+.timer{
+    font-size:50px;
+    text-align:center;
+    margin:20px 0;
+}
+
+.exam{
+    padding:10px;
+    border-bottom:1px solid #334155;
+}
+
+.done{
+    text-decoration:line-through;
+    opacity:0.5;
+}
+
+.stat{
+    display:flex;
+    justify-content:space-between;
+    padding:8px 0;
+}
+.bar{
+height:20px;
+background:#06b6d4;
+border-radius:8px;
+margin-top:5px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>My Study Time</h1>
+<p>Für die Oberstufe</p>
+</header>
+
+<nav>
+<button onclick="showPage('dashboard')">HOME</button>
+<button onclick="showPage('progress')">Fortschritt</button>
+<button onclick="showPage('focus')">Fokus</button>
+<button onclick="showPage('exams')">Prüfungen</button>
+<button onclick="showPage('stats')">Statistik</button>
+<button onclick="showPage('grades')">Noten</button>
+</nav>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="page active">
+
+<div class="card">
+<h2>Willkommen zurück!</h2>
+<p>Willkommen bei My Study Time. Verwalte deine Lernzeit, Prüfungen und Noten an einem Ort.</p>
+</div>
+
+<div class="card">
+<h2>Nächste Prüfung</h2>
+<p id="nextExam">Keine Prüfung eingetragen</p>
+</div>
+
+<div class="card">
+<h2>Erklärung</h2>
+<p><strong>XP:</strong> Für jede abgeschlossene Lerneinheit erhältst du Erfahrungspunkte.</p>
+<p><strong>Level:</strong> Je mehr XP du sammelst, desto höher steigt dein Level.</p>
+<p><strong>Streak:</strong> Zeigt, wie viele Lerneinheiten du hintereinander abgeschlossen hast.</p>
+</div>
+
+
+</div>
+
+<!-- Fortschritt -->
+<div id="progress" class="page">
+
+<div class="card">
+<h2>Dein Fortschritt</h2>
+<p>Streak: <span id="dashStreak">0</span></p>
+<p>XP: <span id="dashXP">0</span></p>
+<p>Level: <span id="dashLevel">1</span></p>
+<p>Fächer gelernt: <span id="subjectCount">0</span></p>
+<p>Notendurchschnitt: <span id="avgGrade">-</span></p>
+<p>Tagesziel: <span id="dailyGoal">0</span>/<span id="goalTarget">60</span> Minuten</p>
+<input id="goalInput" type="number" value="60" placeholder="Tagesziel in Minuten">
+<button class="mainBtn" onclick="saveGoal()">Tagesziel speichern</button>
+</div>
+
+</div>
+
+<!-- FOCUS -->
+
+<div id="focus" class="page">
+
+<div class="card">
+
+<h2>Fokus</h2>
+
+<select id="subject">
+<option>Mathe</option>
+<option>Deutsch</option>
+<option>Englisch</option>
+<option>Physik</option>
+<option>Chemie</option>
+<option>Biologie</option>
+<option>Geschichte</option>
+<option>Spanisch</option>
+</select>
+<input id="customSubject" placeholder="Eigenes Fach (optional)">
+
+<input type="number" id="minutes" value="30">
+
+<div class="timer" id="timer">
+30:00
+</div>
+
+<button class="mainBtn" onclick="startTimer()">▶ Start</button>
+<button class="mainBtn" onclick="pauseTimer()">⏸ Pause</button>
+<button class="mainBtn" onclick="resetTimer()">🔄 Reset</button>
+
+</div>
+
+</div>
+
+<!-- PRÜFUNGEN -->
+
+<div id="exams" class="page">
+
+<div class="card">
+
+<h2>Prüfung hinzufügen</h2>
+
+<input id="examTitle" placeholder="Mathe Schularbeit">
+
+<input id="examDate" type="date">
+
+<button class="mainBtn" onclick="addExam()">
+Speichern
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Prüfungen</h2>
+
+<div id="examList"></div>
+
+</div>
+
+</div>
+
+<!-- STATISTIK -->
+
+<div id="stats" class="page">
+
+<div class="card">
+
+<h2>Lernzeit pro Fach</h2>
+
+<div id="statsList"></div>
+
+</div>
+
+</div>
+
+<!--Meine Noten-->
+<div id="grades" class="page">
+
+<div class="card">
+
+<h2>Note hinzufügen</h2>
+
+<input
+id="gradeSubject"
+placeholder="Fach">
+
+<select id="gradeValue">
+<option value="1">1 - Sehr gut</option>
+<option value="2">2 - Gut</option>
+<option value="3">3 - Befriedigend</option>
+<option value="4">4 - Genügend</option>
+<option value="5">5 - Nicht genügend</option>
+</select>
+
+<button
+class="mainBtn"
+onclick="addGrade()">
+Speichern
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Meine Noten</h2>
+
+<div id="gradeList"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let xp = Number(localStorage.getItem("xp")) || 0;
+let streak = Number(localStorage.getItem("streak")) || 0;
+
+let subjects =
+JSON.parse(localStorage.getItem("subjects")) || {};
+
+let exams =
+JSON.parse(localStorage.getItem("exams")) || [];
+
+let grades =
+JSON.parse(localStorage.getItem("grades")) || [];
+
+let todayMinutes =
+Number(localStorage.getItem("todayMinutes")) || 0;
+
+let goalMinutes =
+Number(localStorage.getItem("goalMinutes")) || 60;
+
+let interval;
+let remaining = 0;
+let running = false;
+
+function showPage(page){
+
+document.querySelectorAll(".page")
+.forEach(p=>p.classList.remove("active"));
+
+document.getElementById(page)
+.classList.add("active");
+
+}
+
+function updateDashboard(){
+
+if(document.getElementById("dashXP")) document.getElementById("dashXP").textContent = xp;
+if(document.getElementById("dashStreak")) document.getElementById("dashStreak").textContent = streak;
+if(document.getElementById("dashLevel")) document.getElementById("dashLevel").textContent = Math.floor(xp/100)+1;
+if(document.getElementById("subjectCount")) document.getElementById("subjectCount").textContent = Object.keys(subjects).length;
+updateAverage();
+if(document.getElementById("dailyGoal")) document.getElementById("dailyGoal").textContent = todayMinutes;
+if(document.getElementById("goalTarget")) document.getElementById("goalTarget").textContent = goalMinutes;
+if(document.getElementById("goalInput")) document.getElementById("goalInput").value = goalMinutes;
+
+if(exams.length>0){
+
+let sorted =
+[...exams].sort((a,b)=>
+new Date(a.date)-new Date(b.date));
+
+let examDate = new Date(sorted[0].date);
+let today = new Date();
+let diff = Math.ceil((examDate - today)/(1000*60*60*24));
+document.getElementById("nextExam").textContent =
+sorted[0].title + " - in " + diff + " Tagen";
+
+}
+
+}
+function saveGoal(){
+goalMinutes = Number(document.getElementById("goalInput").value) || 60;
+localStorage.setItem("goalMinutes", goalMinutes);
+updateDashboard();
+}
+
+function startTimer(){
+
+if(running) return;
+
+const mins =
+Number(document.getElementById("minutes").value);
+
+if(remaining===0){
+remaining = mins*60;
+}
+
+running = true;
+
+interval = setInterval(()=>{
+
+remaining--;
+
+let m =
+Math.floor(remaining/60);
+
+let s =
+remaining%60;
+
+document.getElementById("timer")
+.textContent =
+String(m).padStart(2,"0")+":"+
+String(s).padStart(2,"0");
+
+if(remaining<=0){
+
+clearInterval(interval);
+
+running=false;
+
+let subject =
+document.getElementById("customSubject").value.trim();
+
+if(subject === ""){
+subject =
+document.getElementById("subject").value;
+}
+
+if(!subjects[subject]){
+subjects[subject]=0;
+}
+
+subjects[subject]+=mins;
+todayMinutes += mins;
+localStorage.setItem("todayMinutes", todayMinutes);
+
+xp += mins*2;
+streak += 1;
+
+localStorage.setItem("xp",xp);
+localStorage.setItem("streak",streak);
+localStorage.setItem(
+"subjects",
+JSON.stringify(subjects)
+);
+
+updateDashboard();
+updateStats();
+
+alert("Lernsession beendet 🎉");
+
+remaining=0;
+
+}
+
+},1000);
+
+}
+
+function pauseTimer(){
+
+clearInterval(interval);
+running=false;
+
+}
+function resetTimer(){
+clearInterval(interval);
+running = false;
+remaining = 0;
+let mins = Number(document.getElementById("minutes").value);
+document.getElementById("timer").textContent =
+String(mins).padStart(2,"0") + ":00";
+}
+
+function updateStats(){
+
+let container =
+document.getElementById("statsList");
+
+container.innerHTML="";
+
+for(let subject in subjects){
+
+let min = subjects[subject];
+
+let hours =
+(min/60).toFixed(1);
+
+container.innerHTML += `
+<div style="margin-bottom:15px;">
+<div class="stat">
+<span>${subject}</span>
+<span>${hours} h</span>
+</div>
+<div class="bar" style="width:${Math.min(min,300)}px"></div>
+</div>
+`;
+
+}
+
+}
+
+function addExam(){
+
+let title =
+document.getElementById("examTitle").value;
+
+let date =
+document.getElementById("examDate").value;
+
+if(!title || !date) return;
+
+exams.push({
+title,
+date,
+done:false
+});
+
+localStorage.setItem(
+"exams",
+JSON.stringify(exams)
+);
+
+renderExams();
+
+updateDashboard();
+
+}
+
+function renderExams(){
+
+let container =
+document.getElementById("examList");
+
+container.innerHTML="";
+
+exams.forEach((exam,index)=>{
+
+    container.innerHTML += `
+<div class="exam ${exam.done ? 'done':''}">
+<input
+type="checkbox"
+${exam.done ? 'checked':''}
+onchange="toggleExam(${index})">
+
+${exam.title}
+<br>
+${exam.date}
+<button class="deleteBtn" onclick="deleteExam(${index})">Löschen</button>
+</div>
+`;
+
+});
+
+}
+
+function toggleExam(index){
+
+exams[index].done =
+!exams[index].done;
+
+localStorage.setItem(
+"exams",
+JSON.stringify(exams)
+);
+
+renderExams();
+
+}
+function deleteExam(index){
+exams.splice(index,1);
+localStorage.setItem("exams", JSON.stringify(exams));
+renderExams();
+updateDashboard();
+}
+
+function addGrade(){
+let subject = document.getElementById("gradeSubject").value;
+let value = Number(document.getElementById("gradeValue").value);
+if(!subject) return;
+grades.push({subject,value});
+localStorage.setItem("grades", JSON.stringify(grades));
+renderGrades();
+updateAverage();
+document.getElementById("gradeSubject").value = "";
+}
+
+function updateAverage(){
+if(grades.length===0){
+document.getElementById("avgGrade").textContent = "-";
+return;
+}
+let sum = 0;
+grades.forEach(g => sum += g.value);
+let average = (sum / grades.length).toFixed(2);
+document.getElementById("avgGrade").textContent = average;
+}
+
+function calculateSubjectAverage(subject){
+let filtered = grades.filter(g => g.subject === subject);
+if(filtered.length===0){
+return "-";
+}
+let sum = 0;
+filtered.forEach(g => sum += g.value);
+return (sum / filtered.length).toFixed(2);
+}
+
+function renderGrades(){
+
+let list =
+
+document.getElementById("gradeList");
+
+list.innerHTML="";
+
+grades.forEach((grade,index)=>{
+
+    list.innerHTML += `
+
+<div class="gradeItem">
+
+${grade.subject} - Note ${grade.value} (Ø ${calculateSubjectAverage(grade.subject)})
+<button class="deleteBtn" onclick="deleteGrade(${index})">Löschen</button>
+</div>
+
+`;
+
+});
+
+}
+function deleteGrade(index){
+grades.splice(index,1);
+localStorage.setItem("grades", JSON.stringify(grades));
+renderGrades();
+updateAverage();
+updateDashboard();
+}
+
+updateDashboard();
+updateStats();
+renderExams();
+renderGrades();
+
+</script>
+
+</body>
+</html>
